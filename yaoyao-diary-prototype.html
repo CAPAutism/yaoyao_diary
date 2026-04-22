@@ -1,0 +1,1110 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>瑶瑶的日志</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', sans-serif;
+      background: #f5f5f7;
+      color: #1d1d1f;
+    }
+
+    /* Claude 官网配色 */
+    :root {
+      --bg: #ffffff;
+      --bg-secondary: #f5f5f7;
+      --text-primary: #1d1d1f;
+      --text-secondary: #6e6e73;
+      --text-tertiary: #86868b;
+      --accent: #0066cc;
+      --accent-hover: #0077ed;
+      --border: #d2d2d7;
+      --border-light: #e8e8ed;
+      --food-accent: #ff6b35;
+      --scenery-accent: #34c759;
+      --daily-accent: #af52de;
+    }
+
+    /* 手机框架 */
+    .phone-frame {
+      width: 375px;
+      height: 812px;
+      background: var(--bg);
+      position: relative;
+      overflow: hidden;
+      margin: 40px auto;
+      box-shadow: 0 4px 24px rgba(0,0,0,0.08), 0 12px 48px rgba(0,0,0,0.04);
+      border-radius: 40px;
+    }
+
+    /* 顶部状态栏 */
+    .status-bar {
+      height: 47px;
+      padding: 14px 28px 0;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    /* 屏幕 */
+    .screen {
+      display: none;
+      width: 100%;
+      height: calc(100% - 83px);
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .screen.active { display: flex; }
+
+    /* ==================== 首页 - Claude 风格 ==================== */
+    .home-content {
+      flex: 1;
+      overflow-y: auto;
+      padding: 0 28px;
+    }
+    .home-title {
+      padding: 32px 0 32px;
+    }
+    .home-title h1 {
+      font-size: 34px;
+      font-weight: 700;
+      letter-spacing: -0.5px;
+      color: var(--text-primary);
+    }
+    .home-title p {
+      font-size: 16px;
+      color: var(--text-tertiary);
+      margin-top: 6px;
+      font-weight: 400;
+    }
+
+    /* 筛选栏 - 简约胶囊 */
+    .filter-row {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 28px;
+      padding-bottom: 0;
+      border-bottom: none;
+    }
+    .filter-chip {
+      padding: 10px 18px;
+      border-radius: 24px;
+      font-size: 14px;
+      font-weight: 500;
+      background: var(--bg-secondary);
+      color: var(--text-secondary);
+      cursor: pointer;
+      border: none;
+      transition: all 0.2s ease;
+    }
+    .filter-chip:hover {
+      background: #e8e8ed;
+    }
+    .filter-chip.active {
+      background: var(--text-primary);
+      color: white;
+    }
+
+    /* 日志卡片 - 极简风格 */
+    .entry-card {
+      padding: 20px 0;
+      border-bottom: 1px solid var(--border-light);
+    }
+    .entry-card:last-child { border-bottom: none; }
+
+    .entry-card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+    }
+    .entry-type-tag {
+      font-size: 12px;
+      font-weight: 600;
+      padding: 5px 12px;
+      border-radius: 18px;
+      background: #fff0e6;
+      color: var(--food-accent);
+    }
+    .entry-type-tag.scenery { background: #e6f9ed; color: var(--scenery-accent); }
+    .entry-type-tag.daily { background: #f5e6ff; color: var(--daily-accent); }
+    .entry-time {
+      font-size: 12px;
+      color: var(--text-tertiary);
+    }
+
+    .entry-title {
+      font-size: 19px;
+      font-weight: 600;
+      color: var(--text-primary);
+      margin-bottom: 4px;
+      letter-spacing: -0.2px;
+    }
+    .entry-desc {
+      font-size: 14px;
+      color: var(--text-secondary);
+      line-height: 1.5;
+    }
+    .entry-info {
+      display: flex;
+      gap: 18px;
+      margin-top: 12px;
+      font-size: 13px;
+      color: var(--text-tertiary);
+    }
+    .entry-info span { display: flex; align-items: center; gap: 5px; }
+    .entry-photos {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-top: 14px;
+    }
+    .entry-photo {
+      aspect-ratio: 1;
+      border-radius: 12px;
+      background: var(--bg-secondary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 28px;
+    }
+
+    /* 底部导航栏 */
+    .bottom-nav {
+      height: 83px;
+      background: var(--bg);
+      border-top: 1px solid var(--border-light);
+      display: flex;
+      justify-content: space-around;
+      padding-top: 8px;
+    }
+    .nav-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      color: var(--text-tertiary);
+      cursor: pointer;
+      padding: 8px 20px;
+      border-radius: 12px;
+      transition: all 0.2s;
+    }
+    .nav-item:hover { background: var(--bg-secondary); }
+    .nav-item.active { color: var(--accent); }
+    .nav-icon { font-size: 24px; }
+    .nav-label { font-size: 10px; font-weight: 500; }
+
+    /* ==================== 添加页 ==================== */
+    .add-content {
+      flex: 1;
+      overflow-y: auto;
+      padding: 0 28px;
+    }
+    .add-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 24px 0;
+    }
+    .add-header h2 {
+      font-size: 22px;
+      font-weight: 700;
+      letter-spacing: -0.3px;
+    }
+    .close-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: var(--bg-secondary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      color: var(--text-secondary);
+      border: none;
+      font-size: 18px;
+      transition: all 0.2s;
+    }
+    .close-btn:hover {
+      background: #e8e8ed;
+    }
+
+    /* 类型选择 - 简洁网格 */
+    .type-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      margin-bottom: 28px;
+    }
+    .type-btn {
+      padding: 18px 8px;
+      border: 1.5px solid var(--border-light);
+      border-radius: 16px;
+      background: var(--bg);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .type-btn:hover {
+      border-color: var(--border);
+    }
+    .type-btn.active {
+      border-color: var(--accent);
+      background: #f0f7ff;
+    }
+    .type-icon { font-size: 26px; }
+    .type-label { font-size: 12px; font-weight: 600; color: var(--text-secondary); }
+    .type-btn.active .type-label { color: var(--accent); }
+
+    /* 表单样式 */
+    .form-field {
+      margin-bottom: 20px;
+    }
+    .form-label {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      margin-bottom: 10px;
+      display: block;
+    }
+    .form-input {
+      width: 100%;
+      padding: 14px 16px;
+      border: 1.5px solid var(--border-light);
+      border-radius: 12px;
+      font-size: 16px;
+      background: var(--bg);
+      transition: all 0.2s;
+      color: var(--text-primary);
+    }
+    .form-input:focus {
+      outline: none;
+      border-color: var(--accent);
+    }
+    .form-input::placeholder { color: #c7c7cc; }
+    textarea.form-input {
+      min-height: 100px;
+      resize: none;
+      line-height: 1.6;
+    }
+
+    .location-row {
+      display: flex;
+      gap: 10px;
+    }
+    .location-row .form-input { flex: 1; }
+    .location-btn {
+      width: 52px;
+      height: 52px;
+      border: 1.5px solid var(--border-light);
+      border-radius: 12px;
+      background: var(--bg);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      font-size: 20px;
+      color: var(--text-secondary);
+      transition: all 0.2s;
+    }
+    .location-btn:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .amount-field { display: none; }
+    .amount-field.show { display: block; }
+    .amount-wrapper {
+      display: flex;
+      align-items: center;
+      padding: 14px 16px;
+      border: 1.5px solid var(--border-light);
+      border-radius: 12px;
+      background: var(--bg);
+    }
+    .amount-wrapper span {
+      font-size: 18px;
+      color: var(--food-accent);
+      margin-right: 8px;
+      font-weight: 600;
+    }
+    .amount-input {
+      border: none;
+      font-size: 18px;
+      font-weight: 600;
+      background: transparent;
+      color: var(--text-primary);
+    }
+    .amount-input:focus { outline: none; }
+
+    /* 图片上传区 */
+    .photo-upload {
+      border: 2px dashed var(--border-light);
+      border-radius: 16px;
+      padding: 44px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .photo-upload:hover { border-color: var(--accent); background: #fafafa; }
+    .photo-upload-icon { font-size: 36px; margin-bottom: 12px; }
+    .photo-upload p { font-size: 14px; color: var(--text-secondary); }
+    .photo-upload span { color: var(--accent); font-weight: 600; }
+
+    .submit-btn {
+      width: 100%;
+      padding: 16px;
+      background: var(--accent);
+      color: white;
+      border: none;
+      border-radius: 12px;
+      font-size: 16px;
+      font-weight: 600;
+      cursor: pointer;
+      margin: 28px 0;
+      transition: all 0.2s;
+    }
+    .submit-btn:hover {
+      background: var(--accent-hover);
+    }
+
+    /* ==================== 详情页-日历 ==================== */
+    .calendar-content {
+      flex: 1;
+      overflow-y: auto;
+      padding: 0 24px;
+    }
+    .calendar-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 28px 0 24px;
+    }
+    .calendar-title {
+      font-size: 28px;
+      font-weight: 700;
+      letter-spacing: -0.5px;
+    }
+    .calendar-nav {
+      display: flex;
+      gap: 8px;
+    }
+    .calendar-nav-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: var(--bg-secondary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      font-size: 18px;
+      color: var(--text-primary);
+      border: none;
+      transition: all 0.2s;
+    }
+    .calendar-nav-btn:hover {
+      background: #e8e8ed;
+    }
+
+    .calendar-weekdays {
+      display: flex;
+      justify-content: space-between;
+      padding: 12px 0;
+      margin-bottom: 4px;
+    }
+    .calendar-weekday {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-tertiary);
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+    }
+
+    .calendar-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 6px;
+      margin-bottom: 28px;
+    }
+    .calendar-day {
+      aspect-ratio: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      border-radius: 14px;
+      position: relative;
+      transition: all 0.2s;
+      font-size: 15px;
+      font-weight: 500;
+      color: var(--text-primary);
+    }
+    .calendar-day:hover {
+      background: var(--bg-secondary);
+    }
+    .calendar-day.other-month {
+      color: var(--text-tertiary);
+    }
+    .calendar-day.today {
+      background: var(--accent);
+      color: white;
+    }
+    .calendar-day.has-entry::after {
+      content: '';
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: var(--food-accent);
+      position: absolute;
+      bottom: 6px;
+    }
+    .calendar-day.today.has-entry::after {
+      background: white;
+    }
+
+    /* ==================== 当日详情页 ==================== */
+    .day-detail-content {
+      flex: 1;
+      overflow-y: auto;
+      padding: 0 24px;
+    }
+    .day-detail-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 24px 0 20px;
+    }
+    .back-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: var(--bg-secondary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      border: none;
+      font-size: 18px;
+      color: var(--text-primary);
+      transition: all 0.2s;
+    }
+    .back-btn:hover { background: #e8e8ed; }
+    .day-detail-date {
+      font-size: 24px;
+      font-weight: 700;
+      letter-spacing: -0.3px;
+    }
+    .placeholder { width: 36px; }
+
+    /* 杂志风卡片 */
+    .entry-card-magazine {
+      background: white;
+      border-radius: 20px;
+      overflow: hidden;
+      cursor: pointer;
+      transition: all 0.25s ease;
+      box-shadow: 0 2px 12px rgba(0,0,0,0.06);
+      margin-bottom: 16px;
+    }
+    .entry-card-magazine:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 8px 30px rgba(0,0,0,0.1);
+    }
+    .entry-card-hero {
+      height: 140px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 64px;
+    }
+    .entry-card-hero.food { background: linear-gradient(135deg, #fff5f0 0%, #ffe4d4 100%); }
+    .entry-card-hero.scenery { background: linear-gradient(135deg, #f0fff4 0%, #d4f0e4 100%); }
+    .entry-card-hero.daily { background: linear-gradient(135deg, #f8f0ff 0%, #e8d4f4 100%); }
+
+    .entry-card-body {
+      padding: 18px 20px 20px;
+    }
+    .entry-card-type {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      padding: 4px 10px;
+      border-radius: 14px;
+      background: #fff0e6;
+      color: var(--food-accent);
+    }
+    .entry-card-type.scenery { background: #e6f9ed; color: var(--scenery-accent); }
+    .entry-card-type.daily { background: #f5e6ff; color: var(--daily-accent); }
+
+    .entry-card-title {
+      font-size: 18px;
+      font-weight: 700;
+      margin: 10px 0 6px;
+      letter-spacing: -0.2px;
+    }
+    .entry-card-desc {
+      font-size: 14px;
+      color: var(--text-secondary);
+      line-height: 1.5;
+    }
+    .entry-card-meta {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin-top: 12px;
+      font-size: 12px;
+      color: var(--text-tertiary);
+    }
+    .entry-card-meta span { display: flex; align-items: center; gap: 4px; }
+    .entry-card-amount {
+      color: var(--food-accent);
+      font-weight: 600;
+    }
+
+    /* ==================== 个人页 ==================== */
+    .profile-content {
+      flex: 1;
+      overflow-y: auto;
+      padding: 0 28px;
+    }
+    .profile-header {
+      padding: 32px 0 28px;
+      text-align: center;
+    }
+    .profile-avatar {
+      width: 88px;
+      height: 88px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #ffecd2 0%, #fcb69f 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 40px;
+      margin: 0 auto 16px;
+    }
+    .profile-name {
+      font-size: 22px;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+    .profile-bio {
+      font-size: 14px;
+      color: var(--text-secondary);
+    }
+
+    .stats-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-bottom: 28px;
+    }
+    .stat-item {
+      background: var(--bg-secondary);
+      border-radius: 16px;
+      padding: 18px 12px;
+      text-align: center;
+    }
+    .stat-value {
+      font-size: 24px;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+    .stat-label {
+      font-size: 11px;
+      color: var(--text-tertiary);
+      margin-top: 4px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .settings-group {
+      margin-bottom: 24px;
+    }
+    .settings-group-title {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-tertiary);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-bottom: 10px;
+      padding-left: 4px;
+    }
+    .settings-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 16px;
+      background: var(--bg-secondary);
+      border-radius: 12px;
+      margin-bottom: 8px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .settings-item:hover { background: #e8e8ed; }
+    .settings-item-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .settings-item-icon {
+      font-size: 20px;
+    }
+    .settings-item-label {
+      font-size: 15px;
+      font-weight: 500;
+    }
+    .settings-item-arrow {
+      font-size: 16px;
+      color: var(--text-tertiary);
+    }
+  </style>
+</head>
+<body>
+  <div class="phone-frame">
+    <!-- 状态栏 -->
+    <div class="status-bar">
+      <span>9:41</span>
+      <span>📶 📡 🔋</span>
+    </div>
+
+    <!-- 首页 -->
+    <div class="screen active" id="screen-home">
+      <div class="home-content">
+        <div class="home-title">
+          <h1>瑶瑶的日志</h1>
+          <p>记录生活每一刻</p>
+        </div>
+        <div class="filter-row">
+          <div class="filter-chip active">全部</div>
+          <div class="filter-chip">美食</div>
+          <div class="filter-chip">美景</div>
+          <div class="filter-chip">日常</div>
+        </div>
+
+        <div id="entry-list">
+          <div class="entry-card">
+            <div class="entry-card-top">
+              <span class="entry-type-tag">美食</span>
+              <span class="entry-time">今天 10:30</span>
+            </div>
+            <div class="entry-title">周末早午餐</div>
+            <div class="entry-desc">咖啡店的班戴戴面，超级推荐！</div>
+            <div class="entry-info">
+              <span>📍 上海市静安区</span>
+              <span>💰 ¥68</span>
+            </div>
+            <div class="entry-photos">
+              <div class="entry-photo">🍝</div>
+              <div class="entry-photo">☕</div>
+              <div class="entry-photo">🥐</div>
+            </div>
+          </div>
+
+          <div class="entry-card">
+            <div class="entry-card-top">
+              <span class="entry-type-tag scenery">美景</span>
+              <span class="entry-time">昨天 16:20</span>
+            </div>
+            <div class="entry-title">外滩日落</div>
+            <div class="entry-desc">终于等到一个好天气，去看了外滩日落</div>
+            <div class="entry-info">
+              <span>📍 上海市外滩</span>
+            </div>
+            <div class="entry-photos">
+              <div class="entry-photo">🌅</div>
+              <div class="entry-photo">🏛️</div>
+            </div>
+          </div>
+
+          <div class="entry-card">
+            <div class="entry-card-top">
+              <span class="entry-type-tag daily">日常</span>
+              <span class="entry-time">4月20日</span>
+            </div>
+            <div class="entry-title">猫咪日记</div>
+            <div class="entry-desc">团子今天学会了握手</div>
+            <div class="entry-info">
+              <span>📍 家里</span>
+            </div>
+            <div class="entry-photos">
+              <div class="entry-photo">🐱</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <nav class="bottom-nav">
+        <div class="nav-item active">
+          <span class="nav-icon">🏠</span>
+          <span class="nav-label">首页</span>
+        </div>
+        <div class="nav-item" onclick="showScreen('screen-calendar')">
+          <span class="nav-icon">📅</span>
+          <span class="nav-label">日历</span>
+        </div>
+        <div class="nav-item" onclick="showScreen('screen-add')">
+          <span class="nav-icon">➕</span>
+          <span class="nav-label">添加</span>
+        </div>
+        <div class="nav-item" onclick="showScreen('screen-profile')">
+          <span class="nav-icon">👤</span>
+          <span class="nav-label">我的</span>
+        </div>
+      </nav>
+    </div>
+
+    <!-- 添加页 -->
+    <div class="screen" id="screen-add">
+      <div class="add-content">
+        <div class="add-header">
+          <h2>记录生活</h2>
+          <button class="close-btn" onclick="showScreen('screen-home')">✕</button>
+        </div>
+
+        <div class="type-grid">
+          <div class="type-btn active" onclick="selectType(this, 'food')">
+            <span class="type-icon">🍜</span>
+            <span class="type-label">美食</span>
+          </div>
+          <div class="type-btn" onclick="selectType(this, 'scenery')">
+            <span class="type-icon">🏞️</span>
+            <span class="type-label">美景</span>
+          </div>
+          <div class="type-btn" onclick="selectType(this, 'daily')">
+            <span class="type-icon">📷</span>
+            <span class="type-label">日常</span>
+          </div>
+          <div class="type-btn" onclick="selectType(this, 'vlog')">
+            <span class="type-icon">🎬</span>
+            <span class="type-label">Vlog</span>
+          </div>
+        </div>
+
+        <div class="form-field">
+          <label class="form-label">标题</label>
+          <input class="form-input" type="text" placeholder="给这一刻起个名字" id="input-title">
+        </div>
+
+        <div class="form-field">
+          <label class="form-label">文字说明</label>
+          <textarea class="form-input" placeholder="写下此刻的心情..." id="input-desc"></textarea>
+        </div>
+
+        <div class="form-field">
+          <label class="form-label">地点</label>
+          <div class="location-row">
+            <input class="form-input" type="text" placeholder="在哪里？" id="input-location">
+            <button class="location-btn">📍</button>
+          </div>
+        </div>
+
+        <div class="form-field amount-field show" id="amount-field">
+          <label class="form-label">花费</label>
+          <div class="amount-wrapper">
+            <span>¥</span>
+            <input class="amount-input" type="number" placeholder="0" id="input-amount">
+          </div>
+        </div>
+
+        <div class="form-field">
+          <label class="form-label">照片</label>
+          <div class="photo-upload">
+            <div class="photo-upload-icon">📷</div>
+            <p>点击添加照片或视频 <span>从相册选择</span></p>
+          </div>
+        </div>
+
+        <button class="submit-btn" onclick="submitEntry()">保存</button>
+      </div>
+    </div>
+
+    <!-- 详情页-日历 -->
+    <div class="screen" id="screen-calendar">
+      <div class="calendar-content">
+        <div class="calendar-header">
+          <h2 class="calendar-title" id="calendar-title">2024年4月</h2>
+          <div class="calendar-nav">
+            <button class="calendar-nav-btn" onclick="changeMonth(-1)">←</button>
+            <button class="calendar-nav-btn" onclick="changeMonth(1)">→</button>
+          </div>
+        </div>
+
+        <div class="calendar-weekdays">
+          <span class="calendar-weekday">日</span>
+          <span class="calendar-weekday">一</span>
+          <span class="calendar-weekday">二</span>
+          <span class="calendar-weekday">三</span>
+          <span class="calendar-weekday">四</span>
+          <span class="calendar-weekday">五</span>
+          <span class="calendar-weekday">六</span>
+        </div>
+
+        <div class="calendar-grid" id="calendar-grid"></div>
+      </div>
+
+      <nav class="bottom-nav">
+        <div class="nav-item" onclick="showScreen('screen-home')">
+          <span class="nav-icon">🏠</span>
+          <span class="nav-label">首页</span>
+        </div>
+        <div class="nav-item active">
+          <span class="nav-icon">📅</span>
+          <span class="nav-label">日历</span>
+        </div>
+        <div class="nav-item" onclick="showScreen('screen-add')">
+          <span class="nav-icon">➕</span>
+          <span class="nav-label">添加</span>
+        </div>
+        <div class="nav-item" onclick="showScreen('screen-profile')">
+          <span class="nav-icon">👤</span>
+          <span class="nav-label">我的</span>
+        </div>
+      </nav>
+    </div>
+
+    <!-- 当日详情页 -->
+    <div class="screen" id="screen-day-detail">
+      <div class="day-detail-content">
+        <div class="day-detail-header">
+          <button class="back-btn" onclick="showScreen('screen-calendar')">←</button>
+          <span class="day-detail-date" id="day-detail-date">4月15日</span>
+          <div class="placeholder"></div>
+        </div>
+        <div id="entry-cards"></div>
+      </div>
+    </div>
+
+    <!-- 个人页 -->
+    <div class="screen" id="screen-profile">
+      <div class="profile-content">
+        <div class="profile-header">
+          <div class="profile-avatar">👧</div>
+          <div class="profile-name">瑶瑶</div>
+          <div class="profile-bio">记录美好生活</div>
+        </div>
+
+        <div class="stats-row">
+          <div class="stat-item">
+            <div class="stat-value">42</div>
+            <div class="stat-label">美食</div>
+          </div>
+          <div class="stat-item">
+            <div class="stat-value">28</div>
+            <div class="stat-label">美景</div>
+          </div>
+          <div class="stat-item">
+            <div class="stat-value">15</div>
+            <div class="stat-label">日常</div>
+          </div>
+        </div>
+
+        <div class="settings-group">
+          <div class="settings-group-title">数据</div>
+          <div class="settings-item">
+            <div class="settings-item-left">
+              <span class="settings-item-icon">📊</span>
+              <span class="settings-item-label">数据统计</span>
+            </div>
+            <span class="settings-item-arrow">›</span>
+          </div>
+          <div class="settings-item">
+            <div class="settings-item-left">
+              <span class="settings-item-icon">💾</span>
+              <span class="settings-item-label">导出数据</span>
+            </div>
+            <span class="settings-item-arrow">›</span>
+          </div>
+        </div>
+
+        <div class="settings-group">
+          <div class="settings-group-title">设置</div>
+          <div class="settings-item">
+            <div class="settings-item-left">
+              <span class="settings-item-icon">⚙️</span>
+              <span class="settings-item-label">通用设置</span>
+            </div>
+            <span class="settings-item-arrow">›</span>
+          </div>
+          <div class="settings-item">
+            <div class="settings-item-left">
+              <span class="settings-item-icon">🔔</span>
+              <span class="settings-item-label">通知</span>
+            </div>
+            <span class="settings-item-arrow">›</span>
+          </div>
+          <div class="settings-item">
+            <div class="settings-item-left">
+              <span class="settings-item-icon">🔒</span>
+              <span class="settings-item-label">隐私</span>
+            </div>
+            <span class="settings-item-arrow">›</span>
+          </div>
+        </div>
+      </div>
+
+      <nav class="bottom-nav">
+        <div class="nav-item" onclick="showScreen('screen-home')">
+          <span class="nav-icon">🏠</span>
+          <span class="nav-label">首页</span>
+        </div>
+        <div class="nav-item" onclick="showScreen('screen-calendar')">
+          <span class="nav-icon">📅</span>
+          <span class="nav-label">日历</span>
+        </div>
+        <div class="nav-item" onclick="showScreen('screen-add')">
+          <span class="nav-icon">➕</span>
+          <span class="nav-label">添加</span>
+        </div>
+        <div class="nav-item active">
+          <span class="nav-icon">👤</span>
+          <span class="nav-label">我的</span>
+        </div>
+      </nav>
+    </div>
+  </div>
+
+  <script>
+    let currentScreen = 'screen-home';
+    let selectedType = 'food';
+    let currentMonth = new Date(2024, 3, 1); // 2024年4月
+
+    const entries = [
+      { day: 15, type: 'food', icon: '🍜', title: '周末早午餐', desc: '咖啡店的班戴戴面，超级推荐！', location: '上海市静安区', amount: '¥68' },
+      { day: 15, type: 'scenery', icon: '🏞️', title: '外滩日落', desc: '终于等到一个好天气', location: '上海市外滩', amount: null },
+      { day: 20, type: 'daily', icon: '📷', title: '猫咪日记', desc: '团子今天学会了握手', location: '家里', amount: null },
+      { day: 22, type: 'food', icon: '🍜', title: '生日蛋糕', desc: '给自己买的生日蛋糕', location: '上海市徐汇区', amount: '¥188' },
+    ];
+
+    function showScreen(screenId) {
+      document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+      document.getElementById(screenId).classList.add('active');
+      currentScreen = screenId;
+
+      if (screenId === 'screen-calendar') {
+        renderCalendar();
+      }
+    }
+
+    function selectType(el, type) {
+      document.querySelectorAll('.type-btn').forEach(b => b.classList.remove('active'));
+      el.classList.add('active');
+      selectedType = type;
+
+      const amountField = document.getElementById('amount-field');
+      if (type === 'food') {
+        amountField.classList.add('show');
+      } else {
+        amountField.classList.remove('show');
+      }
+    }
+
+    function submitEntry() {
+      const title = document.getElementById('input-title').value;
+      const desc = document.getElementById('input-desc').value;
+      const location = document.getElementById('input-location').value;
+      const amount = document.getElementById('input-amount').value;
+
+      if (!title) {
+        alert('请输入标题');
+        return;
+      }
+
+      alert('保存成功！');
+      showScreen('screen-home');
+
+      document.getElementById('input-title').value = '';
+      document.getElementById('input-desc').value = '';
+      document.getElementById('input-location').value = '';
+      document.getElementById('input-amount').value = '';
+    }
+
+    function changeMonth(delta) {
+      currentMonth.setMonth(currentMonth.getMonth() + delta);
+      renderCalendar();
+    }
+
+    function renderCalendar() {
+      const year = currentMonth.getFullYear();
+      const month = currentMonth.getMonth();
+      document.getElementById('calendar-title').textContent = `${year}年${month + 1}月`;
+
+      const firstDay = new Date(year, month, 1);
+      const lastDay = new Date(year, month + 1, 0);
+      const startDay = firstDay.getDay();
+      const daysInMonth = lastDay.getDate();
+
+      const today = new Date();
+      const isCurrentMonth = today.getFullYear() === year && today.getMonth() === month;
+
+      let html = '';
+
+      // 上月的日子
+      const prevMonth = new Date(year, month, 0);
+      const prevDays = prevMonth.getDate();
+      for (let i = startDay - 1; i >= 0; i--) {
+        html += `<div class="calendar-day other-month">${prevDays - i}</div>`;
+      }
+
+      // 本月的日子
+      for (let day = 1; day <= daysInMonth; day++) {
+        const hasEntry = entries.some(e => e.day === day);
+        const isToday = isCurrentMonth && day === today.getDate();
+        html += `<div class="calendar-day${isToday ? ' today' : ''}${hasEntry ? ' has-entry' : ''}" onclick="showDayDetail(${day})">${day}</div>`;
+      }
+
+      // 下月的日子
+      const totalCells = startDay + daysInMonth;
+      const remaining = totalCells % 7 === 0 ? 0 : 7 - (totalCells % 7);
+      for (let i = 1; i <= remaining; i++) {
+        html += `<div class="calendar-day other-month">${i}</div>`;
+      }
+
+      document.getElementById('calendar-grid').innerHTML = html;
+    }
+
+    function showDayDetail(day) {
+      document.getElementById('day-detail-date').textContent = `${currentMonth.getMonth() + 1}月${day}日`;
+      const dayEntries = entries.filter(e => e.day === day);
+      renderEntryCards(dayEntries);
+      showScreen('screen-day-detail');
+    }
+
+    function renderEntryCards(cardEntries) {
+      const container = document.getElementById('entry-cards');
+      if (cardEntries.length === 0) {
+        container.innerHTML = `<div style="text-align: center; padding: 60px 0; color: var(--text-tertiary);">暂无记录</div>`;
+        return;
+      }
+      container.innerHTML = cardEntries.map(e => `
+        <div class="entry-card-magazine" onclick="showDayDetail(${e.day})">
+          <div class="entry-card-hero ${e.type}">${e.icon}</div>
+          <div class="entry-card-body">
+            <span class="entry-card-type ${e.type}">${e.type === 'food' ? '美食' : e.type === 'scenery' ? '美景' : '日常'}</span>
+            <div class="entry-card-title">${e.title}</div>
+            <div class="entry-card-desc">${e.desc}</div>
+            <div class="entry-card-meta">
+              <span>📍 ${e.location}</span>
+              ${e.amount ? `<span class="entry-card-amount">${e.amount}</span>` : ''}
+              <span>${currentMonth.getMonth() + 1}月${e.day}日</span>
+            </div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    // 初始化
+    renderCalendar();
+  </script>
+</body>
+</html>
